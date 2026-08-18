@@ -26,25 +26,6 @@ func (t *transaction) CancelBatch(ctx context.Context, id string, version int64)
 	return changeBatch(ctx, t.tx, id, domain.BatchCancelled, version)
 }
 
-func (p *Postgres) CancelBatchStateOnly(ctx context.Context, id string, version int64) error {
-	return cancelBatchStateOnly(ctx, p.pool, id, version)
-}
-
-func (t *transaction) CancelBatchStateOnly(ctx context.Context, id string, version int64) error {
-	return cancelBatchStateOnly(ctx, t.tx, id, version)
-}
-
-func cancelBatchStateOnly(ctx context.Context, q sqler, id string, version int64) error {
-	result, err := q.Exec(ctx, `UPDATE test_batches SET status='cancelled',version=version+1,completed_at=now() WHERE id=$1 AND version=$2 AND status IN ('planned','running')`, id, version)
-	if err != nil {
-		return fmt.Errorf("cancel batch: %w", err)
-	}
-	if result.RowsAffected() != 1 {
-		return domain.ErrConflict
-	}
-	return nil
-}
-
 func changeBatch(ctx context.Context, q sqler, id string, status domain.BatchStatus, version int64) error {
 	if status == domain.BatchCancelled {
 		var changed int

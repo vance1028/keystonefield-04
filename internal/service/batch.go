@@ -25,7 +25,7 @@ func (s *Service) changeBatch(ctx context.Context, meta RequestMeta, id string, 
 		repo, ok := tx.(interface {
 			StartBatch(context.Context, string, int64) error
 			CompleteBatch(context.Context, string, int64) error
-			CancelBatchStateOnly(context.Context, string, int64) error
+			CancelBatch(context.Context, string, int64) error
 		})
 		if !ok {
 			return fmt.Errorf("batch repository unavailable")
@@ -37,7 +37,7 @@ func (s *Service) changeBatch(ctx context.Context, meta RequestMeta, id string, 
 		case domain.BatchCompleted:
 			err = repo.CompleteBatch(ctx, id, version)
 		case domain.BatchCancelled:
-			err = repo.CancelBatchStateOnly(ctx, id, version)
+			err = repo.CancelBatch(ctx, id, version)
 		}
 		if err != nil {
 			return err
